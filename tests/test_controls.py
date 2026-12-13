@@ -26,7 +26,7 @@ class ControlsTest(unittest.TestCase):
         binary = modelctl.ROOT / 'tests/fake_server.py'
         binary.chmod(0o755)
         raw.update(model_path='fake.gguf', server_binary=str(binary), context_size=2048,
-                   idle_minutes=0, model_id='fake-coding-model')
+                   idle_minutes=0, model_id='fake-coding-model', startup_timeout_seconds=60)
         (self.base / 'fake.gguf').write_bytes(b'GGUF' + b'\0' * 32)
         with socket.socket() as listener:
             listener.bind(('127.0.0.1', 0))
@@ -110,8 +110,18 @@ class ControlsTest(unittest.TestCase):
             self.assertEqual(listed['data'][0]['id'], 'fake-coding-model')
             self.assertEqual(modelctl.status(self.cfg)['status'], 'stopped')
             body = json.dumps({'model': 'fake-coding-model', 'messages': [{'role': 'user', 'content': 'hi'}], 'stream': True}).encode()
-            with opener.open(urllib.request.Request(base + '/v1/chat/completions', data=body, headers=headers), timeout=15) as response:
-                streamed = response.read().decode()
+            # A cold interpreter launch can exceed 15 seconds on hosted macOS.
+            # Give the controller its configured startup budget plus proxy overhead.
+            try:
+                with opener.open(urllib.request.Request(base + '/v1/chat/completions', data=body, headers=headers),
+                                 timeout=self.cfg['startup_timeout_seconds'] + 5) as response:
+                    streamed = response.read().decode()
+            except OSError as error:
+                logs = [(self.base / 'proxy.log').read_text()]
+                server_log = Path(self.cfg['data_dir']) / 'server.log'
+                if server_log.exists():
+                    logs.append(server_log.read_text())
+                self.fail(f'Cold proxy request failed: {error}\n' + '\n'.join(logs))
             self.assertIn('[DONE]', streamed)
             self.assertIn('"authorization_seen": false', streamed)
             deadline = time.monotonic() + 10
