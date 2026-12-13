@@ -8,13 +8,17 @@ Keep coding caches, release the model after idle time
 [![macOS](https://img.shields.io/badge/macOS-Apple_Silicon-0891B2?style=flat&logo=apple&logoColor=white)](docs/DEPLOYMENT.md)
 [![License](https://img.shields.io/badge/License-MIT-059669?style=flat&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
-[Quickstart](#quickstart) · [Daily commands](#daily-commands) · [Integration and lifecycle](#integration-and-lifecycle) · [Measured performance](#measured-performance) · [中文](README.md)
+[Quickstart](#quickstart) · [Daily commands](#daily-commands) · [Integration and lifecycle](#integration-and-lifecycle) · [Measured performance](#measured-performance) · [Disclaimer](#disclaimer) · [中文](README.md)
 
 These scripts support local coding: run the community **Qwen4-35B-A3B-Uncensored-Q4_K_M**
 on Apple Silicon with llama.cpp, and connect relays and coding clients through an authenticated API.
 
 The first inference request loads the model. It keeps caches during continuous work and exits after 60 idle minutes
 following the last completed request. Inspect status or stop it yourself to release resources sooner. Deployment is independent of Ollama.
+
+> [!IMPORTANT]
+> This project supports lawful coding, learning and research. “Uncensored” does not authorize unlawful use.
+> Read the [disclaimer](#disclaimer) before using or deploying it.
 
 | Task | Run llama-server directly | This project |
 |---|---|---|
@@ -236,6 +240,18 @@ Detailed guides below are currently in Chinese.
 | Model listing returns 404 | Choose OpenAI-compatible upstream; check API paths |
 | Slow first response | Check cold loading, long input and cache hits |
 | Other apps slow down | Inspect memory; stop when idle or reduce context |
+
+## Disclaimer
+
+This project provides deployment scripts and documentation for third-party community models for lawful coding, learning and research. “Uncensored” describes a community model's name or characteristics; it does not imply regulatory approval or endorsement of unlawful uses by the maintainers.
+
+Do not use this project or related models for conduct that violates applicable law, including fraud, infringement of privacy or intellectual property rights, unauthorized attacks, or generating or distributing legally prohibited content. The maintainers do not support, encourage or assist such uses.
+
+Users must determine and comply with applicable laws in their location and the jurisdictions involved in deployment or service provision, third-party licenses and service terms. They bear the responsibility imposed by law for their inputs, generated content, code execution, distribution and service operation. Operators offering access to others are responsible for access authorization, abuse handling and any content or data obligations imposed by law.
+
+Models may produce incorrect, unsafe or infringing content; users should verify outputs before executing, adopting or distributing them. The project is provided “AS IS” under the [MIT license](LICENSE), without guarantees of model or output accuracy, safety or fitness for a particular purpose. To the maximum extent permitted by applicable law, the authors and contributors disclaim liability for losses arising from use, modification, deployment or distribution of the project or model outputs.
+
+This notice does not modify the MIT license's permissions or grant rights to third-party model weights or components; see [third-party notices](THIRD_PARTY_NOTICES.md). It does not exclude or limit liability that cannot lawfully be excluded or limited, excuse unlawful conduct, or guarantee that any party will avoid legal accountability.
 
 ## License
 
