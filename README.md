@@ -10,18 +10,11 @@
 
 [快速开始](#快速开始) · [日常命令](#日常命令) · [接入与生命周期](#接入与生命周期) · [实测表现](#实测表现) · [English](README.en.md)
 
-初始化后实际运行 `status --json` 的输出；此时尚未加载模型：
+这套脚本面向本地编程：用 llama.cpp 在 Apple Silicon Mac 上运行社区
+**Qwen4-35B-A3B-Uncensored-Q4_K_M**，通过认证 API 接入中转站和编码工具。
 
-```json
-{
-  "status": "stopped",
-  "idle_minutes": 60,
-  "configured_context": 65536
-}
-```
-
-部署社区 **Qwen4-35B-A3B-Uncensored-Q4_K_M**，使用固定版本 llama.cpp。
-项目提供 Python 控制命令、认证代理和 macOS 后台服务，独立于现有 Ollama。
+首次推理时加载模型，连续工作时保留缓存；最后一个请求完成后空闲 60 分钟，自动退出模型。
+收工时也可以查看状态、主动停止，提前释放资源。部署独立于现有 Ollama。
 
 | 操作 | 直接运行 llama-server | 本项目 |
 |---|---|---|
@@ -40,18 +33,20 @@
 - curl、约 36GB 模型及运行空间
 
 示例经过 M3 Pro / 36GiB 实测；其他硬件需自行调整配置并验证。
-本仓库不包含权重或运行器。进入已有项目目录后，选择一种部署方式。
+本仓库不包含权重或运行器。可交给 Agent 从零部署，也可按手动步骤安装。
 
 ### 交给 AI Agent
 
-将下面内容交给能访问本机终端的编码 Agent：
+完整复制下面提示词到能访问本机终端的编码 Agent 新对话中；它会先获取仓库，再按文档部署：
 
 ```text
-在本仓库部署 Qwen4-35B-A3B-Uncensored；先读 AGENTS.md 和 docs/DEPLOYMENT.md。
-检查 Apple Silicon、Python、Node、磁盘与端口；确认现有模型进程，避免重复加载。
-执行 setup，优先在 config.json 复用已有文件；否则按 manifest 安装并校验下载。
-保持 .env 私密，不打印密钥；运行 doctor，再安装项目 LaunchAgent 并发送示例请求。
-验证状态、认证、空闲停止与资源释放，报告真实结果和未验证的客户端能力。
+请帮我在本机部署 Qwen4-35B-A3B-Uncensored。
+仓库：https://github.com/guihai24/Qwen4-35B-A3B-Uncensored-Local-Deploy
+先克隆到合适的工作目录并进入项目；已有副本则复用，不覆盖已有配置。
+阅读 README.md、AGENTS.md 和 docs/DEPLOYMENT.md，再检查硬件、依赖、磁盘、端口和现有模型进程。
+执行 setup；优先复用已有模型和运行器，否则按 manifest 下载并校验，避免重复加载大模型。
+保护 .env，不打印或上传密钥；用 doctor 检查，再安装项目后台入口。
+发送示例请求，验证状态与空闲停止；报告真实结果和未验证项。
 ```
 
 ### 手动部署
@@ -110,6 +105,20 @@ python3 modelctl.py download --proxy http://127.0.0.1:7890
 python3 modelctl.py status
 python3 modelctl.py status --json
 ```
+
+`status` 适合直接阅读；`status --json` 供脚本读取。初始化后的 JSON 示例：
+
+```json
+{
+  "status": "stopped",
+  "idle_minutes": 60,
+  "configured_context": 65536
+}
+```
+
+- `stopped`：模型尚未加载，或已经退出。
+- `idle_minutes`：最后一轮结束后，空闲 60 分钟自动退出。
+- `configured_context`：配置的总上下文上限为 65536 tokens。
 
 收工后提前释放模型；忙碌时普通停止会拒绝，中断当前推理需明确使用强制停止：
 

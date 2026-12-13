@@ -10,18 +10,11 @@ Keep coding caches, release the model after idle time
 
 [Quickstart](#quickstart) · [Daily commands](#daily-commands) · [Integration and lifecycle](#integration-and-lifecycle) · [Measured performance](#measured-performance) · [中文](README.md)
 
-Actual `status --json` output after setup, before loading a model:
+These scripts support local coding: run the community **Qwen4-35B-A3B-Uncensored-Q4_K_M**
+on Apple Silicon with llama.cpp, and connect relays and coding clients through an authenticated API.
 
-```json
-{
-  "status": "stopped",
-  "idle_minutes": 60,
-  "configured_context": 65536
-}
-```
-
-Deploy the community **Qwen4-35B-A3B-Uncensored-Q4_K_M** with a pinned llama.cpp build.
-The project provides Python controls, an authenticated proxy and a macOS background service, independent of Ollama.
+The first inference request loads the model. It keeps caches during continuous work and exits after 60 idle minutes
+following the last completed request. Inspect status or stop it yourself to release resources sooner. Deployment is independent of Ollama.
 
 | Task | Run llama-server directly | This project |
 |---|---|---|
@@ -40,18 +33,20 @@ The project provides Python controls, an authenticated proxy and a macOS backgro
 - curl, ~36GB + spare space
 
 The example was tested on an M3 Pro / 36GiB Mac; adjust and validate on other hardware.
-Weights and runtime binaries are not bundled. Use either path below with a local checkout.
+Weights and runtime binaries are not bundled. Let an Agent deploy from scratch or follow the manual steps.
 
 ### Deploy with an AI Agent
 
-Give this prompt to a coding Agent with local terminal access:
+Copy the entire prompt into a new conversation with a coding Agent that has local terminal access. It will acquire the repository first:
 
 ```text
-Deploy Qwen4-35B-A3B-Uncensored here; first read AGENTS.md and docs/DEPLOYMENT.md.
-Check Apple Silicon, Python, Node, disk and ports; inspect existing model processes to avoid duplicate loading.
-Run setup and reuse existing files in config.json; otherwise install and verify downloads against manifest.json.
-Keep .env private and never print its token; run doctor, install the project LaunchAgent and send the example request.
-Verify status, authentication, idle stopping and resource release; report actual results and untested client capabilities.
+Help me deploy Qwen4-35B-A3B-Uncensored on this machine.
+Repository: https://github.com/guihai24/Qwen4-35B-A3B-Uncensored-Local-Deploy
+Clone into a suitable working directory and enter the project; reuse an existing checkout without overwriting its configuration.
+Read README.md, AGENTS.md and docs/DEPLOYMENT.md; check hardware, dependencies, disk, ports and existing model processes.
+Run setup; reuse existing weights and runtime, or download and verify with the manifest. Avoid duplicate large-model processes.
+Protect .env; never print or upload tokens. Run doctor, then install the project background entry point.
+Send the example request and verify status and idle stopping. Report actual results and untested items.
 ```
 
 ### Deploy manually
@@ -110,6 +105,20 @@ Inspect busy/idle state without waking the model or renewing its idle timer:
 python3 modelctl.py status
 python3 modelctl.py status --json
 ```
+
+Use `status` for human-readable output and `status --json` for scripts. Example after setup:
+
+```json
+{
+  "status": "stopped",
+  "idle_minutes": 60,
+  "configured_context": 65536
+}
+```
+
+- `stopped`: the model has not loaded, or has exited.
+- `idle_minutes`: unload after 60 minutes without requests.
+- `configured_context`: total configured limit, 65536 tokens.
 
 Release resources when finished. Normal stopping refuses a busy model; forcing a stop interrupts active inference:
 
