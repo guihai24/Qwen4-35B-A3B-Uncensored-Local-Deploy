@@ -1,0 +1,21 @@
+{
+  "model_id": "qwen4-35b-uncensored",
+  "model_path": "models/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+  "server_binary": "runtime/llama-b12977/llama-server",
+  "data_dir": "data",
+  "context_size": 65536,
+  "idle_minutes": 60,
+  "threads": 5,
+  "threads_batch": 5,
+  "batch_size": 512,
+  "ubatch_size": 256,
+  "parallel": 1,
+  "gpu_layers": "all",
+  "load_mode": "mmap",
+  "lazy_mode": "on",
+  "reasoning": "off",
+  "proxy_port": 8088,
+  "startup_timeout_seconds": 180,
+  "log_verbosity": 3,
+  "service_label": "local.qwen4.uncensored"
+}

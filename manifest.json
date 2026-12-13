@@ -1,0 +1,16 @@
+{
+  "model": {
+    "repository": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+    "revision": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+    "filename": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "bytes": 36007915296,
+    "sha256": "15de1f950864ffa55ab2dcfe1da06addb69cff87e83538afed2165024d329e05"
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "tag": "b12977",
+    "asset": "llama-b12977-bin-macos-arm64.tar.gz",
+    "sha256": "3eca6041c3a4e1a42c56136c34b88c55f5dc52028b8947f3e688548de1d7b1c9",
+    "checksum_origin": "SHA256 recorded from the archive used in the local deployment; not a signed upstream attestation."
+  }
+}
